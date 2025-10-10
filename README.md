@@ -13,9 +13,6 @@ Anjana OS is an experimental, minimal operating system running on Arch Linux, de
 This Repository Only contains core scripts and systemd service units to demonstrate modular OS components.
 
 
-Structure of the Repo is Given below------------------
-
-
 
  # STRUCTURE-
     |
