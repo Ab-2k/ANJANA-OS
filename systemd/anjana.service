@@ -1,0 +1,12 @@
+[Unit]
+Description=ANJANA OS Master Service
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/boot-time.sh
+ExecStartPosts=/usr/local/bin/sys-stats.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

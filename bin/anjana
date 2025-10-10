@@ -1,0 +1,156 @@
+#!/bin/bash
+# ANJANA CLI - basicc command interface for ANJANA OS
+
+LOGDIR="/var/log/anjana"
+
+show_help() {
+	echo "ANJANA CLI - Commands: "
+
+	echo "	anjana stats 		- Show latest system stats"
+
+	echo " 	anjana boot		- Show boot logs"
+
+	echo " 	anjana logs		- List all available logs"
+
+	echo " 	anjana help 		- Show this help message"
+	
+	echo "	anjana summary		- Show boot info + latest system stats"
+
+	echo " 	anjana clean		- Delete all ANJANA logs"
+
+	echo " 	anjana rotate		- Force log rotation"
+
+	echo " 	anjana status		- Show ANJANA service status"
+	
+	echo " 	anjana start 		- Start ANJANA services"
+
+	echo " 	anjana stop		- Stop ANJANA services"
+
+	echo " 	anjana restart		- Restart ANJANA services"
+
+	echo " 	anjana doctor		- Run health diagnostics"
+
+}
+
+case "$1" in
+	stats)
+	    if [ -f "$LOGDIR/sys-stats.log" ]; then
+		tail -n 10 "$LOGDIR/sys-stats.log"
+	    else
+		echo "No sys-stats log found"	
+	    fi
+	    ;;
+	boot)
+	    if [ -f "$LOGDIR/boot-time.log" ]; then
+		cat "$LOGDIR/boot-time.log"
+	    else
+		echo "No boot-time log found."
+
+	     fi
+	     ;;
+	logs)
+	    ls -1 "$LOGDIR"
+	    ;;
+	summary)
+	    echo "----- ANJANA OS Summary -----"
+	    if [-f "$LOGDIR/boot-time.log" ]; then
+		echo "Boot Info:"
+		tail -n 5 "$LOGDIR/boot-time.log"
+	    else
+		echo "No boot log found."
+	    fi
+	    echo ""
+	    if  [ -f "$LOGDIR/sys-stats.log" ]; then
+		 echo "System Stats (last 5 entries):"
+		 tail -n 5 "$LOGDIR/sys-stats.log"
+	    else
+		echo "No sys-stats log found."
+	    fi
+	    echo "-----------------------------"
+	    ;;
+	clean)
+	     if [ -d "$LOGDIR" ]; then
+		echo "Cleaning all ANJANA logs..."
+		rm -f "$LOGDIR"/*.log
+		echo "Done."
+	     else 
+		 echo "Log directory not found."
+	      fi
+	      ;;
+	rotate)
+	      if command -v logrotate >/dev/null 2>&1; then
+		  echo "Rotating ANJANA logs..."
+		  sudo logrotate -f /etc/logrotate.d/anjana
+		  echo "Done."
+	       else 
+		   echo "logrotate not installed. Please install it first."
+		fi
+		;;
+	status)
+	      echo "----- ANJANA Services Status -----"
+	      systemctl status anjana.service --no-pager -l | head -n 10
+	      systemctl status sys-stats.timer --no-pager -1 | head -n 10
+	      ;;
+	start)
+	      echo "Starting ANJANA services..."
+	      sudo systemctl start anjana.service
+	      sudo systemctl start sys-stats.timer
+	      echo "Done."
+	      ;;
+	stop)
+	      echo "Stopping ANJANA services..."
+	      sudo systemctl stop anjana.service
+	      sudo systemctl stop sys-stats.timer
+	      echo "Done."
+	      ;;
+	restart)
+	      echo "Restarting ANJANA services..."
+	      sudo systemctl restart anjana.service
+	      sudo systemctl restart sys-stats.timer
+	      echo "Done."
+	      ;;
+	doctor)
+	      echo "---- ANJANA OS Health Check ----"
+
+	      if [-d "$LOGDIR" ]; then
+			echo "Log directory exists: $LOGDIR"
+	      else
+			echo "Log directory missing: $LOGDIR"
+	      fi
+
+		for svc in anjana.service sys.stats.timer; do
+		    if systemctl is-active --quiet $svc; then
+			echo " $svc is active"
+		    else
+			echo " $svc is NOT active"
+		     fi
+		done
+
+	       #check log files
+		if [ -f "$LOGDIR/boot-time.log" ]; then
+		     echo " Boot log exists"
+		else 
+		     echo " Boot log missing"
+		fi
+
+		if [ -f "$LOGDIR/sys-stats.log" ]; then
+		     echo " Sys-stats log exists"
+		else
+		     echo " Sys-stats log missing"
+		fi
+
+		echo "----- End of Health Check -----"
+		;;
+
+
+	    help|"" )
+		 show_help
+		 ;;
+	    *)
+		 echo "Unknown command: $1"
+	         show_help
+		 ;;
+		
+
+
+esac

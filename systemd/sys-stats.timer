@@ -1,0 +1,11 @@
+[Unit]
+Description=Run sys-stats every 5 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+Unit=sys-stats.service
+
+[Install]
+WantedBy=timers.target
+

@@ -1,0 +1,10 @@
+[Unit]
+Description=Boot Timestamp Service
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/local/bin/boot-time.sh
+
+[Install]
+Wantedby=multi-user.target
+
